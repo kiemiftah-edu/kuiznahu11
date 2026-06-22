@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ms" dir="ltr">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Kuiz Interaktif</title>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['$', '$'], ['\\(', '\\)']], displayMath: [['$$', '$$'], ['\\[', '\\]']] },
+    options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre'] }
+  };
+</script>
+<style>
+
+:root{ --bg:#0b1220; --panel:#111a2e; --text:#e5e7eb; --muted:#aab3c5; --primary:#6366f1; --primary2:#22c55e; --border:color-mix(in srgb, var(--text) 18%, transparent); --option-bg:color-mix(in srgb, var(--panel) 88%, var(--primary) 12%); --option-hover:color-mix(in srgb, var(--panel) 80%, var(--primary) 20%); --option-active:color-mix(in srgb, var(--panel) 72%, var(--primary) 28%); --radius:16px; --app-font:'Noto Sans', 'Segoe UI', Tahoma, Arial, sans-serif; }
+body{ margin:0; font-family:var(--app-font); background:var(--bg); color:var(--text); min-height:100vh; display:flex; justify-content:center; padding:20px; box-sizing:border-box; }
+button,input,table,th,td,label,h1,h2,h3,p,div{ font-family:var(--app-font); }
+.card{ background:var(--panel); width:100%; max-width:600px; border-radius:var(--radius); padding:24px; box-shadow:0 10px 30px rgba(0,0,0,0.3); border:1px solid var(--border); }
+h1{ margin:0 0 10px; font-size:22px; text-align:center; } .desc{ color:var(--muted); font-size:13px; margin-bottom:20px; text-align:center; line-height:1.5; }
+.quizLogoWrap{ width:162px; height:162px; border-radius:50%; overflow:hidden; margin:4px auto 18px; border:1px solid var(--border); background:rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; }
+.quizLogo{ width:100%; height:100%; object-fit:cover; display:block; }
+.loginIntro{ text-align:center; }
+.loginForm{ width:100%; max-width:420px; margin:0 auto; }
+.loginForm label{ text-align:left; }
+.loginForm input{ text-align:left; }
+.reviewBox{ margin-top:20px; border-top:1px solid var(--border); padding-top:18px; }
+.reviewItem{ border:1px solid var(--border); border-radius:12px; padding:14px; margin-top:12px; background:color-mix(in srgb, var(--panel) 90%, var(--primary) 10%); }
+.badge{ display:inline-block; padding:4px 8px; border-radius:999px; font-size:11px; font-weight:800; margin-bottom:8px; }
+.badge.ok{ background:rgba(34,197,94,.16); color:var(--primary2); }
+.badge.no{ background:rgba(239,68,68,.16); color:#ef4444; }
+.reviewMeta{ font-size:13px; line-height:1.55; color:var(--text); }
+.reviewMeta b{ color:var(--muted); }
+label{ font-size:10px; text-transform:uppercase; font-weight:bold; color:var(--muted); margin-bottom:4px; display:block; }
+.loginForm label{ font-size:12px; }
+.loginForm input{ padding:10px 12px; }
+input{ width:100%; padding:12px; border-radius:10px; border:1px solid var(--border); background:color-mix(in srgb, var(--panel) 92%, var(--text) 8%); color:var(--text); margin-bottom:15px; box-sizing:border-box; outline:none; }
+.loginForm input{ padding:10px 12px; }
+.timerBox{ width:max-content; min-width:118px; margin:0 auto 14px; padding:8px 16px; border-radius:999px; background:linear-gradient(135deg, color-mix(in srgb, var(--primary) 18%, var(--panel) 82%), color-mix(in srgb, var(--primary2) 16%, var(--panel) 84%)); border:1px solid color-mix(in srgb, var(--primary) 42%, var(--border)); color:var(--primary2); font-size:17px; font-weight:800; letter-spacing:.04em; text-align:center; box-shadow:0 8px 22px rgba(0,0,0,.16); }
+.timeEndNotice{ margin:0 0 16px; padding:12px 14px; border-radius:14px; background:color-mix(in srgb, #ef4444 12%, var(--panel) 88%); border:1px solid color-mix(in srgb, #ef4444 46%, var(--border)); color:var(--text); text-align:center; font-size:15px; font-weight:800; }
+.btn{ background:var(--primary); color:#fff; border:none; padding:12px 20px; border-radius:10px; cursor:pointer; font-weight:800; width:100%; transition:0.2s; box-shadow:0 8px 18px rgba(0,0,0,.22); }
+.btn:hover{ filter:brightness(1.1); }
+.btn-back{ background:linear-gradient(135deg, var(--primary), var(--primary2)); color:#fff; border:1px solid rgba(255,255,255,.35); box-shadow:0 0 0 3px rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.25); }
+.btn-back:hover{ filter:brightness(1.18); box-shadow:0 0 0 4px rgba(255,255,255,.14), 0 10px 26px rgba(0,0,0,.30); }
+.opt{ display:block; padding:14px; border:1px solid color-mix(in srgb, var(--primary) 35%, var(--border)); border-radius:10px; margin-bottom:10px; cursor:pointer; transition:0.2s; background:var(--option-bg); color:var(--text); font-weight:600; }
+.opt:hover{ background:var(--option-hover); border-color:color-mix(in srgb, var(--primary) 55%, var(--border)); } .opt.active{ border-color:var(--primary); background:var(--option-active); box-shadow:0 0 0 3px color-mix(in srgb, var(--primary) 24%, transparent); }
+.bar{ height:6px; background:rgba(255,255,255,0.05); border-radius:3px; margin-bottom:20px; overflow:hidden; }
+.fill{ height:100%; background:var(--primary); transition:width 0.3s; }
+table{ width:100%; border-collapse:collapse; margin-top:15px; font-size:12px; }
+th, td{ text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+@media (min-width: 901px){ body{ overflow:hidden; } .card{ max-height:calc(100vh - 40px); overflow:auto; } }
+
+</style>
+</head>
+<body>
+<div class="card" id="app"></div>
+<script>
+const DATA = {"title":"Kuiz Interaktif","desc":"Jawab semua soalan dan semak maklum balas di akhir kuiz.","lang":"ms","randQ":false,"randA":false,"saveData":false,"classLbl":"Kelas","sheetUrl":"","logoUrl":"","timerMinutes":0,"hasExplanation":true,"questions":[{"q":"ما هو حكم الإعرab للمبتدأ والخبر؟ (Apakah hukum i'rab bagi mubtada' dan khabar?)","choices":["الرفع (Al-Raf')","النصب (Al-Nasb)","الجر (Al-Jarr)","الجزم (Al-Jazm)"],"answerIndex":0,"explain":"Kedua-dua elemen ini berkongsi status i'rab yang sama seperti subjek dalam ayat aktif.","rationales":["Mubtada' dan khabar adalah komponen utama dalam jumlah ismiyyah yang secara asasnya dihukumkan sebagai marfu'.","Hukum nasab biasanya berlaku pada objek (maf'ul bih) atau kata nama selepas huruf nasab, bukan hukum asas mubtada'.","Hukum jarr hanya berlaku jika terdapat huruf jar atau dalam keadaan mudhaf ilaih, bukannya hukum asal subjek.","Jazm adalah hukum i'rab yang khusus untuk kata kerja (fi'il), bukannya untuk kata nama seperti mubtada' dan khabar."]},{"q":"في جملة \"الله ربنا\"، أي كلمة هي المبتدأ؟ (Dalam ayat \"Allahu Rabbuna\", perkataan manakah merupakan mubtada'?)","choices":["الله (Allah)","ربنا (Rabbuna)","نا (Na - dhomir)","Semua di atas"],"answerIndex":0,"explain":"Cari kata nama yang terletak di permulaan ayat sebagai subjek.","rationales":["Perkataan ini adalah kata nama yang memulakan ayat dan menjadi subjek yang diperkatakan.","Perkataan ini berfungsi sebagai khabar (predikat) yang memberikan maklumat tentang subjek.","Ini adalah kata ganti nama yang bersambung (dhomir muttasil) yang bertindak sebagai mudhaf ilaih, bukan subjek utama.","Hanya satu elemen sahaja yang boleh menjadi mubtada' utama dalam struktur asas ayat ini."]},{"q":"أي نوع من الخبر موجود في جملة \"الحمد لله\"؟ (Apakah jenis khabar yang terdapat dalam ayat \"Alhamdulillah\"?)","choices":["جار ومجرور (Jar wa Majrur)","مفرد (Mufrad)","جملة فعلية (Jumlah Fi'liyyah)","ظرف (Zharf)"],"answerIndex":0,"explain":"Perhatikan kehadiran huruf sendi nama dalam bahagian predikat.","rationales":["Frasa 'Lillahi' terdiri daripada huruf jar 'lam' dan kata nama yang dihubungkan dengannya.","Mufrad merujuk kepada khabar yang terdiri daripada satu kata tunggal, bukan frasa sendi nama.","Khabar ini tidak mengandungi kata kerja (fi'il) untuk membentuk ayat kerja.","Ayat ini tidak menggunakan kata keterangan masa atau tempat sebagai predikat."]},{"q":"عندما يكون الخبر ظرفاً أو جار ومجروراً، فإنه يتعلق بكلمة محذوفة هي: (Apabila khabar adalah zharf atau jar wa majrur, ia berkaitan dengan perkataan tersembunyi iaitu:)","choices":["مستقر (Mustaqirr)","مبتدأ (Mubtada')","منصوب (Mansub)","خبر (Khabar)"],"answerIndex":0,"explain":"Fikirkan tentang kata nama atau kata kerja yang bermaksud 'berada' atau 'menetap'.","rationales":["Teks menyatakan bahawa khabar jenis ini bergantung kepada perkataan tersembunyi (mahzhuf) seperti 'mustaqirr' atau 'istaqarra'.","Mubtada' adalah subjek yang sedia ada dalam ayat, bukan perkataan tersembunyi yang dikaitkan dengan frasa khabar.","Mansub adalah status i'rab, bukannya perkataan khusus yang menjadi tempat pergantungan frasa.","Frasa itu sendiri sudah berfungsi sebagai khabar, ia memerlukan perkataan asal (asal usul) untuk menjelaskan maknanya."]},{"q":"ما هو نوع الخبر في جملة \"والركب أسفل منكم\"؟ (Apakah jenis khabar dalam ayat \"wal-rakbu asfala minkum\"?)","choices":["ظرف منصوب (Zharf Mansub)","مفرد (Mufrad)","جملة اسمية (Jumlah Ismiyyah)","جار ومجرور (Jar wa Majrur)"],"answerIndex":0,"explain":"Perkataan 'asfala' merujuk kepada kedudukan atau arah.","rationales":["Perkataan 'asfala' adalah kata keterangan tempat yang dinasabkan, berfungsi sebagai khabar.","Walaupun kelihatan seperti satu perkataan, kedudukannya sebagai keterangan tempat menggolongkannya dalam kategori zharf.","Khabar ini bukan merupakan satu ayat lengkap yang terdiri daripada mubtada' dan khabar lain.","Tidak terdapat huruf jar seperti 'min' atau 'fi' yang memulakan bahagian khabar utama dalam contoh ini."]},{"q":"هل يجوز استخدام \"ظرف الزمان\" خبراً عن الجثث (الذوات)؟ (Adakah dibenarkan menggunakan 'zharf zaman' sebagai khabar bagi zat/entiti fizikal?)","choices":["لا يجوز (Tidak boleh)","يجوز دائماً (Sentiasa boleh)","يجوز في حالة واحدة (Boleh dalam satu keadaan)","يجوز إذا كان المبتدأ محذوفاً (Boleh jika mubtada' digugurkan)"],"answerIndex":0,"explain":"Masa tidak boleh memberi sifat kepada objek fizikal secara langsung dalam struktur khabar.","rationales":["Menurut kaedah tatabahasa yang dinyatakan, masa tidak boleh digunakan untuk menerangkan tentang fizikal atau entiti (zat).","Terdapat sekatan khusus dalam tatabahasa Arab mengenai penggunaan keterangan masa untuk entiti fizikal.","Teks secara umum menyatakan larangan ini tanpa memberikan pengecualian bagi khabar entiti fizikal.","Status pengguguran mubtada' tidak mengubah hukum asas kesesuaian zharf zaman dengan zat."]},{"q":"صحيح أم خطأ: يمكن أن يتقدم الخبر على المبتدأ. (Betul atau Salah: Khabar boleh mendahului mubtada'.)","choices":["صحيح (Betul)","خطأ (Salah)"],"answerIndex":0,"explain":"Fikirkan jika susunan ayat kata nama sentiasa tetap atau boleh berubah.","rationales":["Teks menyatakan bahawa ada kalanya kedudukan khabar boleh dikedepankan supaya ia mendahului mubtada'.","Walaupun susunan asal adalah mubtada' dahulu, tatabahasa Arab membenarkan khabar diletakkan di depan dalam situasi tertentu."]},{"q":"صحيح أم خطأ: لا يمكن حذف المبتدأ أو الخبر من الجملة. (Betul atau Salah: Mubtada' atau khabar tidak boleh digugurkan daripada ayat.)","choices":["خطأ (Salah)","صحيح (Betul)"],"answerIndex":0,"explain":"Istilah 'mahzhuf' merujuk kepada sesuatu yang tidak disebut dalam ayat.","rationales":["Teks menjelaskan bahawa dalam sesetengah struktur, sama ada mubtada' atau khabar boleh digugurkan (mahzhuf).","Pengguguran (hazf) adalah fenomena biasa dalam bahasa Arab jika terdapat petunjuk yang jelas dalam konteks."]},{"q":"أي من هذه الأمثلة يمثل خبراً مفرداً؟ (Manakah antara contoh berikut menunjukkan khabar mufrad?)","choices":["محمد نبينا (Muhammadun Nabiyyuna)","الحمد لله (Alhamdulillah)","الركب أسفل منكم (Al-rakbu asfala minkum)","في الدار زيد (Fi al-dari Zaidun)"],"answerIndex":0,"explain":"Cari ayat yang predikatnya adalah kata nama yang bukan frasa sendi atau keterangan.","rationales":["'Nabiyyuna' bertindak sebagai khabar mufrad (kata tunggal dalam konteks ini) yang menerangkan mubtada'.","Ini adalah contoh khabar jar wa majrur, bukan mufrad.","Ini adalah contoh khabar zharf, bukan mufrad.","Ini menunjukkan khabar yang dikedepankan dalam bentuk jar wa majrur."]},{"q":"ما هي الحالة الإعرابية لكلمة \"محمد\" في جملة \"محمد نبينا\"؟ (Apakah keadaan i'rab bagi perkataan \"Muhammad\" dalam ayat \"Muhammadun Nabiyyuna\"?)","choices":["مرفوع لأنه مبتدأ (Marfu' kerana ia adalah mubtada')","منصوب لأنه مفعول به (Mansub kerana ia adalah objek)","مجرور لأنه مضاف إليه (Majrur kerana ia adalah mudhaf ilaih)","مرفوع لأنه خبر (Marfu' kerana ia adalah khabar)"],"answerIndex":0,"explain":"Tentukan kedudukan perkataan ini sebagai subjek atau predikat terlebih dahulu.","rationales":["Sebagai kata nama yang memulakan ayat ismiyyah, ia mestilah dalam keadaan marfu'.","Dalam ayat ismiyyah ini, tidak terdapat perbuatan (fi'il) yang memerlukan objek.","Perkataan ini tidak didahului oleh mudhaf atau huruf jar untuk menjadikannya majrur.","Walaupun statusnya marfu', fungsinya adalah sebagai subjek (mubtada'), bukan predikat."]},{"q":"أكمل الفراغ: المبتدأ والخبر ..... دائماً في الأصل. (Isi tempat kosong: Mubtada' dan khabar sentiasa ..... pada asalnya.)","choices":["مرفوعان (Marfu' kedua-duanya)","منصوبان (Mansub kedua-duanya)","مجروران (Majrur kedua-duanya)","مختلفان (Berbeza hukum)"],"answerIndex":0,"explain":"Kedua-duanya mempunyai tanda dhommah atau penggantinya.","rationales":["Teks secara khusus menyebutkan hukum asas bagi kedua-dua bahagian ayat ini adalah marfu'.","Status nasab bukan merupakan hukum asas bagi mubtada' dan khabar.","Hukum jarr tidak terpakai bagi struktur asas ayat kata nama.","Dalam struktur asas tanpa amil luar, kedua-duanya sentiasa berkongsi hukum i'rab yang sama."]},{"q":"ماذا يسمى الخبر الذي يأتي على شكل جملة؟ (Apakah panggilan bagi khabar yang datang dalam bentuk ayat?)","choices":["خبر جملة (Khabar Jumlah)","خبر مفرد (Khabar Mufrad)","خبر شبه جملة (Khabar Shibhul Jumlah)","خبر محذوف (Khabar Mahzhuf)"],"answerIndex":0,"explain":"Istilah ini merujuk kepada predikat yang terdiri daripada gabungan kata yang membentuk ayat baru.","rationales":["Khabar boleh berbentuk ayat penuh, sama ada ayat ismiyyah atau ayat fi'liyyah.","Khabar mufrad hanya terdiri daripada satu kata, bukan satu struktur ayat.","Shibhul jumlah merujuk kepada zharf atau jar wa majrur, yang bukan merupakan 'ayat' lengkap.","Mahzhuf merujuk kepada khabar yang digugurkan, bukannya jenis bentuk khabar itu sendiri."]},{"q":"في عبارة \"الحمد لله رب العالمين\"، أين هو الخبر؟ (Dalam ungkapan \"Alhamdulillahi Rabbil 'Alamin\", di manakah khabar?)","choices":["لله (Lillahi)","الحمد (Al-Hamdu)","رب (Rabbi)","العالمين (Al-'Alamin)"],"answerIndex":0,"explain":"Cari bahagian yang melengkapkan maksud subjek 'Al-Hamdu'.","rationales":["Frasa ini memberikan maklumat lengkap mengenai mubtada' 'Al-Hamdu'.","Ini adalah mubtada' (subjek) ayat tersebut.","Ini adalah kata sifat (na'at) atau badal bagi perkataan sebelumnya, bukan khabar utama.","Ini adalah mudhaf ilaih kepada perkataan 'Rabbi'."]},{"q":"بأي فعل يتعلق الجار والمجرور إذا وقعا خبراً؟ (Dengan kata kerja apakah jar wa majrur dikaitkan jika ia menjadi khabar?)","choices":["استقر (Istaqarra)","كان (Kana)","ذهب (Zahaba)","ليس (Laisa)"],"answerIndex":0,"explain":"Cari kata kerja yang membawa maksud 'menetap' atau 'berada'.","rationales":["Menurut teks, frasa tersebut berkaitan dengan kata kerja tersembunyi 'istaqarra'.","Walaupun maknanya hampir sama, teks secara spesifik menyebut 'istaqarra' sebagai kata kerja berkaitan.","Kata kerja ini bermaksud 'pergi' dan tidak sesuai untuk menunjukkan keberadaan atau ketetapan subjek.","Ini adalah kata kerja untuk penafian, bukan untuk menetapkan hubungan khabar asal."]},{"q":"متى يمكن حذف الخبر؟ (Bilakah khabar boleh digugurkan?)","choices":["في بعض التراكيب النحوية (Dalam sesetengah struktur tatabahasa)","لا يمكن حذفه أبداً (Tidak boleh digugurkan langsung)","فقط إذا كان المبتدأ طويلاً (Hanya jika mubtada' panjang)","عندما يكون الخبر مفرداً (Apabila khabar adalah mufrad)"],"answerIndex":0,"explain":"Pengguguran berlaku berdasarkan peraturan sintaksis tertentu, bukan secara rawak.","rationales":["Teks menyatakan bahawa khabar boleh digugurkan dalam sesetengah struktur jika terdapat dalil yang menunjukkannya.","Bahasa Arab membenarkan pengguguran komponen ayat atas faktor keringkasan (i'jaz) jika difahami.","Panjang atau pendeknya mubtada' bukan syarat utama bagi pengguguran khabar.","Jenis khabar mufrad tidak mewajibkan atau menghalang pengguguran; ia bergantung pada struktur ayat."]},{"q":"أي من الآتية ليست من أنواع الخبر المذكورة؟ (Manakah antara berikut bukan jenis khabar yang disebutkan?)","choices":["فعل ماضٍ بمفرده (Fi'il madhi secara sendirian)","مفرد (Mufrad)","ظرف (Zharf)","جار ومجرور (Jar wa Majrur)"],"answerIndex":0,"explain":"Lihat senarai jenis khabar yang diberikan dalam perenggan kedua teks.","rationales":["Fi'il madhi sahaja tanpa subjeknya tidak dianggap jenis khabar yang berdiri sendiri tanpa membentuk 'jumlah'.","Ini adalah jenis khabar asas yang disebutkan dalam teks.","Khabar jenis keterangan tempat atau masa ada dinyatakan dalam teks.","Ini adalah salah satu jenis khabar yang diterangkan beserta contoh 'Alhamdulillah'."]},{"q":"صحيح أم خطأ: \"محمد نبينا\" جملة اسمية. (Betul atau Salah: \"Muhammadun Nabiyyuna\" adalah ayat ismiyyah.)","choices":["صحيح (Betul)","خطأ (Salah)"],"answerIndex":0,"explain":"Kenalpasti sama ada ayat itu bermula dengan isim atau fi'il.","rationales":["Ayat ini bermula dengan kata nama (Muhammad) dan mempunyai mubtada' serta khabar.","Mana-mana ayat yang dimulakan dengan kata nama (isim) dikategorikan sebagai jumlah ismiyyah."]},{"q":"ماذا تعني كلمة \"محذوف\" في النحو؟ (Apakah maksud perkataan \"mahzhuf\" dalam tatabahasa?)","choices":["مستتر أو غير مذكور (Tersembunyi atau tidak disebutkan)","منصوب بالفتحة (Dinashabkan dengan fathah)","مرفوع بالضمة (Dirafa'kan dengan dhommah)","خطأ في الإعراب (Kesalahan dalam i'rab)"],"answerIndex":0,"explain":"Fikirkan tentang sesuatu yang sengaja ditinggalkan tetapi masih difahami maknanya.","rationales":["Dalam konteks ini, ia merujuk kepada pengguguran perkataan daripada struktur zahir ayat.","Ini merujuk kepada tanda i'rab, bukan status kewujudan perkataan dalam ayat.","Ini adalah status i'rab bagi kata nama yang wujud, bukannya istilah bagi pengguguran.","Mahzhuf bukanlah satu kesalahan, tetapi satu gaya bahasa yang dibenarkan dalam tatabahasa."]},{"q":"لماذا لا يخبر بظرف الزمان عن الجثث؟ (Mengapa zharf zaman tidak digunakan sebagai khabar bagi zat/fizikal?)","choices":["لأن الزمان لا يصف الذات (Kerana masa tidak mensifatkan entiti fizikal)","لأن الذات دائماً مرفوعة (Kerana zat sentiasa marfu')","لأنه يؤدي إلى حذف المبتدأ (Kerana ia membawa kepada pengguguran mubtada')","لأن الظرف دائماً مجرور (Kerana zharf sentiasa majrur)"],"answerIndex":0,"explain":"Fikirkan logik antara hubungan 'masa' dengan 'objek fizikal' dalam ayat.","rationales":["Masa adalah sesuatu yang abstrak dan tidak boleh menjadi sifat atau lokasi tetap bagi jirim secara sintaksis.","Status i'rab zat sebagai mubtada' (marfu') tidak mempunyai kaitan dengan sekatan jenis khabar ini.","Penggunaan zharf zaman tidak secara automatik menyebabkan pengguguran mubtada'.","Zharf biasanya adalah mansub, bukannya majrur, dan ini tidak menjawab alasan sekatan tersebut."]},{"q":"أي من الكلمات التالية يمكن أن تكون خبراً في جملة \"الله ربنا\"؟ (Antara perkataan berikut, yang manakah boleh menjadi khabar dalam ayat \"Allahu Rabbuna\"?)","choices":["ربنا (Rabbuna)","الله (Allah)","نبينا (Nabiyyuna)","الحمد (Al-Hamdu)"],"answerIndex":0,"explain":"Pilih perkataan yang bertindak sebagai predikat dalam ayat yang diberikan.","rationales":["Ia melengkapkan makna ayat dengan memberitahu siapa Allah kepada kita.","Ini adalah subjek (mubtada') yang memerlukan khabar.","Walaupun perkataan ini khabar dalam ayat lain, ia tidak muncul dalam contoh ayat 'Allahu Rabbuna'.","Ini adalah mubtada' dari contoh ayat yang berbeza."]}]}; 
+const UI = {"name":"Nama Penuh","class":"Kelas","start":"Mula Kuiz","next":"Seterusnya","back":"Kembali","finish":"Tamat","retake":"Ulang Kuiz","rank":"Kedudukan 10 Teratas","saving":"Menyimpan data...","result":"Keputusan","q":"S","tableName":"Nama","tableClass":"Kelas","percent":"%","alertInfo":"Sila isi maklumat.","alertChoose":"Sila pilih jawapan.","review":"Semakan Jawapan","questionLabel":"Soalan","answerLabel":"Jawapan","explanationLabel":"Penerangan","correct":"Betul","incorrect":"Tidak betul","feedbackCorrect":"Jawapan betul, tiada ulasan.","feedbackWrong":"Jawapan belum menepati konsep utama.","noRefNote":"Tiada penerangan ditemui dalam fail soalan yang dimuat naik.","timeEnd":"Masa Tamat"};
+let state = { mode:'login', idx:0, ans:[], name:'', class:'', qs:[], loading:false, ranking:[], endTime:0, remaining:0, timeEnded:false };
+let timerInterval = null;
+function esc(v){ return String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function formatTime(ms){ const total = Math.max(0, Math.ceil(ms/1000)); const m = Math.floor(total/60); const s = total % 60; return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0'); }
+function startTimer(){ if(timerInterval) clearInterval(timerInterval); if(!DATA.timerMinutes) return; state.endTime = Date.now() + DATA.timerMinutes * 60000; timerInterval = setInterval(() => { state.remaining = state.endTime - Date.now(); if(state.remaining <= 0){ clearInterval(timerInterval); timerInterval = null; state.timeEnded = true; finish(); } else if(state.mode === 'quiz') { const el = document.getElementById('timerBox'); if(el) el.textContent = formatTime(state.remaining); } }, 1000); }
+function timerHtml(){ return DATA.timerMinutes && state.mode === 'quiz' ? '<div class="timerBox" id="timerBox">' + formatTime(state.endTime - Date.now()) + '</div>' : ''; }
+function buildReview(){
+  return '<div class="reviewBox"><h3 style="text-align:center; margin:0 0 12px;">' + UI.review + '</h3>' +
+    state.qs.map((q,i) => {
+      const picked = state.ans[i];
+      const ok = picked === q.answerIndex;
+      const userAns = picked === null || picked === undefined ? '-' : q.choices[picked];
+      const selectedRationale = q.rationales && picked !== null && picked !== undefined ? q.rationales[picked] : "";
+      const correctRationale = q.rationales ? q.rationales[q.answerIndex] : "";
+      const fb = selectedRationale || correctRationale || q.explain || (ok ? UI.feedbackCorrect : UI.feedbackWrong + " " + UI.noRefNote);
+      return '<div class="reviewItem">' +
+        '<span class="badge ' + (ok ? 'ok' : 'no') + '">' + (ok ? UI.correct : UI.incorrect) + '</span>' +
+        '<div class="reviewMeta"><b>' + UI.questionLabel + ':</b> ' + esc(q.q) + '</div>' +
+        '<div class="reviewMeta"><b>' + UI.answerLabel + ':</b> ' + esc(userAns) + '</div>' +
+        '<div class="reviewMeta"><b>' + UI.explanationLabel + ':</b> ' + esc(fb) + '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+}
+
+function render(){
+  const app = document.getElementById('app');
+  if(state.mode==='login'){
+    const logoHtml = DATA.logoUrl ? '<div class="quizLogoWrap"><img class="quizLogo" src="' + esc(DATA.logoUrl) + '" alt="Logo"></div>' : '';
+    app.innerHTML = '<div class="loginIntro">' + logoHtml + '<h1>' + DATA.title + '</h1><p class="desc">' + DATA.desc + '</p></div>' +
+      '<div class="loginForm"><label>' + UI.name + '</label><input type="text" id="u_name" value="' + esc(state.name) + '">' +
+      '<label>' + UI.class + '</label><input type="text" id="u_class" value="' + esc(state.class) + '">' +
+      '<button class="btn" onclick="start()">' + UI.start + '</button></div>';
+  } else if(state.mode==='quiz'){
+    const q = state.qs[state.idx];
+    const backBtn = state.idx > 0 ? '<button class="btn btn-back" style="margin-top:10px;" onclick="back()">' + UI.back + '</button>' : '';
+    const finishBtn = state.idx === state.qs.length - 1 ? '<button class="btn" style="margin-top:10px;" onclick="next()">' + UI.finish + '</button>' : '';
+    app.innerHTML = timerHtml() + '<div class="bar"><div class="fill" style="width:' + ((state.idx)/state.qs.length)*100 + '%"></div></div>' +
+      '<div style="font-size:11px; color:var(--muted); margin-bottom:10px;">' + UI.q + ' ' + (state.idx+1) + ' / ' + state.qs.length + '</div>' +
+      '<h2 style="font-size:17px; margin-bottom:20px;">' + q.q + '</h2>' +
+      q.choices.map((c,i) => '<div class="opt ' + (state.ans[state.idx]===i?'active':'') + '" onclick="setAns(' + i + ')">' + c + '</div>').join('') +
+      finishBtn + backBtn;
+  } else if(state.mode==='result'){
+    let score = state.ans.reduce((acc, a, i) => acc + (a === state.qs[i].answerIndex ? 1 : 0), 0);
+    let pct = Math.round((score/state.qs.length)*100);
+    let html = '<h1>' + UI.result + '</h1>' + (state.timeEnded ? '<div class="timeEndNotice">' + UI.timeEnd + '</div>' : '') + '<div style="font-size:48px; font-weight:900; color:var(--primary2);">' + pct + '% (' + score + '/' + state.qs.length + ')</div>';
+    html += buildReview();
+    if(DATA.saveData){
+      html += '<div style="margin-top:20px; border-top:1px solid var(--border); padding-top:20px;"><h3 style="text-align:center;">' + UI.rank + '</h3>';
+      if(state.loading) html += '<p>' + UI.saving + '</p>';
+      else if(state.ranking.length > 0) {
+        html += '<table><tr><th>#</th><th>' + UI.tableName + '</th><th>' + UI.tableClass + '</th><th>' + UI.percent + '</th></tr>' + 
+          state.ranking.map((r,i) => '<tr><td>' + (i+1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.class) + '</td><td>' + esc(r.percent) + '</td></tr>').join('') + '</table>';
+      }
+      html += '</div>';
+    }
+    html += '<button class="btn" style="margin-top:20px;" onclick="location.reload()">' + UI.retake + '</button>';
+    app.innerHTML = html;
+  }
+  if (window.MathJax && window.MathJax.typeset) window.MathJax.typeset();
+}
+function start(){
+  state.name = document.getElementById('u_name').value.trim(); 
+  state.class = document.getElementById('u_class').value.trim();
+  if(!state.name || !state.class) return alert(UI.alertInfo);
+  state.qs = JSON.parse(JSON.stringify(DATA.questions));
+  if(DATA.randQ) state.qs.sort(() => Math.random()-0.5);
+  if(DATA.randA) state.qs.forEach(q => {
+    const originalCorrect = q.choices[q.answerIndex];
+    const rationales = Array.isArray(q.rationales) ? q.rationales : [];
+    const pairs = q.choices.map((choice, idx) => ({ choice, rationale: rationales[idx] || "" }));
+    pairs.sort(() => Math.random()-0.5);
+    q.choices = pairs.map(p => p.choice);
+    q.rationales = pairs.map(p => p.rationale);
+    q.answerIndex = q.choices.indexOf(originalCorrect);
+  });
+  state.ans = new Array(state.qs.length).fill(null);
+  state.timeEnded = false;
+  state.mode = 'quiz'; startTimer(); render();
+}
+function setAns(i){ state.ans[state.idx] = i; if(state.idx < state.qs.length - 1){ state.idx++; } render(); }
+function back(){ if(state.idx > 0){ state.idx--; render(); } }
+function next(){
+  if(state.ans[state.idx]===null) return alert(UI.alertChoose);
+  if(state.idx < state.qs.length - 1){ state.idx++; render(); }
+  else { finish(); }
+}
+async function finish(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  state.mode = 'result'; render();
+  if(DATA.saveData && DATA.sheetUrl){
+    state.loading = true; render();
+    let score = state.ans.reduce((acc, a, i) => acc + (a === state.qs[i].answerIndex ? 1 : 0), 0);
+    let pct = Math.round((score/state.qs.length)*100);
+    try {
+      await fetch(DATA.sheetUrl, { method:'POST', body: JSON.stringify({name:state.name, class:state.class, score:score, percent:pct}), mode:'no-cors' });
+      setTimeout(async () => {
+        try { const res = await fetch(DATA.sheetUrl); state.ranking = await res.json(); render(); } catch(e){}
+        state.loading = false; render();
+      }, 1500);
+    } catch(e){ state.loading = false; render(); }
+  }
+}
+render();
+</script>
+</body></html>
